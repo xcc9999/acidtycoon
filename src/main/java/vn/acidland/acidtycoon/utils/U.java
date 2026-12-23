@@ -5,11 +5,11 @@ import java.util.regex.Pattern;
 
 import net.md_5.bungee.api.ChatColor;
 
-public final class C {
+public final class U {
 
     private static final Pattern HEX_PATTERN = Pattern.compile("<#([A-Fa-f0-9]{6})>");
 
-    private C() {
+    private U() {
     }
 
     public static String format(String message) {
@@ -25,4 +25,13 @@ public final class C {
         matcher.appendTail(buffer);
         return ChatColor.translateAlternateColorCodes('&', buffer.toString());
     }
+    public static String numf(double size) {
+    	  String finalQ = "";
+    	  for (String q: new String[] {"k", "m", "b", "t"}) {
+    	    if (size < 1000) break;
+    	    finalQ = q;
+    	    size /= 1000;
+    	  }
+    	  return size + finalQ;
+    	}
 }
