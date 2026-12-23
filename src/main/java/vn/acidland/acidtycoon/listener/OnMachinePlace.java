@@ -44,6 +44,8 @@ public class OnMachinePlace implements Listener {
         
         PersistentDataContainer pdc = meta.getPersistentDataContainer();
         String type = pdc.get(new NamespacedKey(plugin, "type"), PersistentDataType.STRING);
+        Integer money_generated = pdc.get(new NamespacedKey(plugin, "money_generated"), PersistentDataType.INTEGER);
+        
         boolean isGenMoney = "gen-money".equals(type);
         
         if (isGenMoney) {
@@ -59,5 +61,16 @@ public class OnMachinePlace implements Listener {
 	           }
 	       });
         }
+        String sql2 = "UPDATE generate_machine "+
+        "SET money_can_generated = money_can_generated + ?"+
+        		"WHERE playeruuid = ?";
+        
+        db.runWriteVoidAsync(conn -> {
+	           try (PreparedStatement ps = conn.prepareStatement(sql2)) {
+	        	   ps.setInt(1, money_generated);
+	               ps.setString(2, playerUuid.toString());
+	               ps.executeUpdate();
+	           }
+	       });
     }
 }
