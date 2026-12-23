@@ -1,5 +1,6 @@
 package vn.acidland.acidtycoon;
 
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -18,23 +19,28 @@ public class Core extends JavaPlugin {
 		}
 
 		db = new DatabaseManager();
-		db.connect(getDataFolder().toPath().resolve("database.db"));
-
 		try {
-		    Connection connection = db.getConnection();
-		    try (Statement stmt = connection.createStatement()) {
-		        stmt.execute(
-		                "CREATE TABLE IF NOT EXISTS generate_machine (" +
-		                        "playeruuid TEXT NOT NULL, " +
-		                        "machine_list TEXT NOT NULL DEFAULT '', " +
-		                        "last_login INTEGER NOT NULL, " +
-		                        "money_can_generated BIGINT NOT NULL, " +
-		                        "buff_money INTEGER NOT NULL" +
-		                        ");"
-		        );
-		    }
+			db.connect(getDataFolder().toPath().resolve("database.db"));
+		} catch (IOException e) {
+			getLogger().severe("loi database pp sv");
+			e.printStackTrace();
+			getServer().getPluginManager().disablePlugin(this);
+			return;
+		}
+
+		try (Connection connection = db.getConnection();
+		     Statement stmt = connection.createStatement()) {
+			stmt.execute(
+					"CREATE TABLE IF NOT EXISTS generate_machine (" +
+							"playeruuid TEXT PRIMARY KEY, " +
+							"machine_list TEXT NOT NULL DEFAULT '', " +
+							"last_login INTEGER NOT NULL, " +
+							"money_can_generated INTEGER NOT NULL DEFAULT 0, " +
+							"buff_money INTEGER NOT NULL DEFAULT 0" +
+							");"
+			);
 		} catch (SQLException e) {
-		    e.printStackTrace();
+			e.printStackTrace();
 		}
 		System.out.println("--- acidtycoon <enabled> ---");
 		System.out.println(" - repo: https://github.com/xcc9999/acidtycoon");
