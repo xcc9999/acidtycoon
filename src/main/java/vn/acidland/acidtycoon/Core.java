@@ -1,4 +1,4 @@
-package vn.acidland.acidtycoon.Core;
+package vn.acidland.acidtycoon;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class Core extends JavaPlugin {
