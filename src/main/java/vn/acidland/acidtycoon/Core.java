@@ -24,7 +24,17 @@ public class Core extends JavaPlugin {
         Statement stmt = connection.createStatement();
         
         // hihi
-        stmt.execute(null);
+        // tao table machine
+        stmt.execute(
+        		"CREATE TABLE IF NOT EXISTS generate_machine (" +
+        		"playeruuid TEXT NOT NULL"+
+        				"machine_list SET('0') NOT NULL DEFAULT ''"+
+        		"last_login NOT NULL INT"+
+        				"money_can_generated NOT NULL BIGINT"+
+        		"buff_money NOT NULL INT"+
+        				");"
+        		
+        		);
         
 		System.out.println("--- acidtycoon <enabled> ---");
 		System.out.println(" - repo: https://github.com/xcc9999/acidtycoon");
