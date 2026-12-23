@@ -27,11 +27,15 @@ public final class U {
     }
     public static String numf(double size) {
     	  String finalQ = "";
-    	  for (String q: new String[] {"k", "m", "b", "t"}) {
+    	  for (String q: new String[] {"k", "m", "b", "t", "qa", "qi", "sx", "sp", "oc", "no", "dc"}) {
     	    if (size < 1000) break;
     	    finalQ = q;
     	    size /= 1000;
     	  }
     	  return size + finalQ;
     	}
+    // n = lvl, m = money generated
+    public static Integer lvl_calc(double n, int m) {
+        return (int) (n * m * 1.5);
+    }
 }
