@@ -1,4 +1,4 @@
 name: AcidTycoon
-main: vn.acidland.acidtycoon.Core
+main: vn.acidland.acidtycoon
 version: 0.0.1-SNAPSHOT
 api-version: 1.21.11
