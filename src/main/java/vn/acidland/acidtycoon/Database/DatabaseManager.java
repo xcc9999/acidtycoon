@@ -1,3 +1,5 @@
+package vn.acidland.acidtycoon.Database;
+
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 
