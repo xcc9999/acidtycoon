@@ -7,10 +7,12 @@ import java.sql.Statement;
 
 import org.bukkit.plugin.java.JavaPlugin;
 
+import co.aikar.commands.BukkitCommandManager;
 import vn.acidland.acidtycoon.Database.DatabaseManager;
 
 public class Core extends JavaPlugin {
 	private DatabaseManager db;
+	private BukkitCommandManager BukkitCommandManager;
 
 	@Override
 	public void onEnable() {
@@ -42,6 +44,8 @@ public class Core extends JavaPlugin {
 		} catch (SQLException e) {
 			e.printStackTrace();
 		}
+		BukkitCommandManager manager = new BukkitCommandManager(this);
+		
 		System.out.println("--- acidtycoon <enabled> ---");
 		System.out.println(" - repo: https://github.com/xcc9999/acidtycoon");
 		System.out.println(" - tml nao bm 0 quen dung pl cua bo thi di chet cmm di");

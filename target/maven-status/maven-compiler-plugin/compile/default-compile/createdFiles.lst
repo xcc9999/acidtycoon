@@ -1,4 +1,7 @@
+vn\acidland\acidtycoon\commands\GiveGeneratorItem.class
+vn\acidland\acidtycoon\Database\DatabaseManager.class
+vn\acidland\acidtycoon\utils\C.class
 vn\acidland\acidtycoon\Database\DatabaseManager$SqlTask.class
 vn\acidland\acidtycoon\Core.class
 vn\acidland\acidtycoon\Database\DatabaseManager$SqlVoidTask.class
-vn\acidland\acidtycoon\Database\DatabaseManager.class
+vn\acidland\acidtycoon\listener\OnJoin.class
