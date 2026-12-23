@@ -20,21 +20,22 @@ public class Core extends JavaPlugin {
 		db = new DatabaseManager();
 		db.connect(getDataFolder().toPath().resolve("database.db"));
 
-		Connection connection = db.getConnection();
-		try (Statement stmt = connection.createStatement()) {
-			stmt.execute(
-					"CREATE TABLE IF NOT EXISTS generate_machine (" +
-							"playeruuid TEXT NOT NULL, " +
-							"machine_list TEXT NOT NULL DEFAULT '', " +
-							"last_login INTEGER NOT NULL, " +
-							"money_can_generated BIGINT NOT NULL, " +
-							"buff_money INTEGER NOT NULL" +
-							");"
-			);
+		try {
+		    Connection connection = db.getConnection();
+		    try (Statement stmt = connection.createStatement()) {
+		        stmt.execute(
+		                "CREATE TABLE IF NOT EXISTS generate_machine (" +
+		                        "playeruuid TEXT NOT NULL, " +
+		                        "machine_list TEXT NOT NULL DEFAULT '', " +
+		                        "last_login INTEGER NOT NULL, " +
+		                        "money_can_generated BIGINT NOT NULL, " +
+		                        "buff_money INTEGER NOT NULL" +
+		                        ");"
+		        );
+		    }
 		} catch (SQLException e) {
-			e.printStackTrace();
+		    e.printStackTrace();
 		}
-
 		System.out.println("--- acidtycoon <enabled> ---");
 		System.out.println(" - repo: https://github.com/xcc9999/acidtycoon");
 		System.out.println(" - tml nao bm 0 quen dung pl cua bo thi di chet cmm di");
