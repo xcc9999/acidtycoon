@@ -32,8 +32,6 @@ public class OnMachinePlace implements Listener {
     public void onBlockPlace(BlockPlaceEvent event) {
         var player = event.getPlayer();
         UUID playerUuid = player.getUniqueId();
-        
-        String machineUniqueID = UUID.randomUUID().toString();
 
         ItemStack item = event.getItemInHand();
         ItemMeta meta = item.getItemMeta();
@@ -55,7 +53,7 @@ public class OnMachinePlace implements Listener {
 
 	       db.runWriteVoidAsync(conn -> {
 	           try (PreparedStatement ps = conn.prepareStatement(sql)) {
-	               ps.setString(1, machineUniqueID+"_"+machineLoc.getWorld().getName()+"-"+machineLoc.getBlockX()+"-"+machineLoc.getBlockY()+"-"+machineLoc.getBlockZ());
+	               ps.setString(1, machineLoc.getWorld().getName()+"_"+machineLoc.getBlockX()+"-"+machineLoc.getBlockY()+"-"+machineLoc.getBlockZ());
 	               ps.setString(2, playerUuid.toString());
 	               ps.executeUpdate();
 	           }
