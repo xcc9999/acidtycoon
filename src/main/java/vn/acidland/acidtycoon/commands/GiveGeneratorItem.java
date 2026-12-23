@@ -46,14 +46,14 @@ public class GiveGeneratorItem extends BaseCommand {
         ItemStack item = new ItemStack(Material.OBSERVER, amount);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.setDisplayName(C.format("&r&8(&a$&8) &7○ &#05fc99ᴍáʏ ʙắᴛ ᴄá &8[&eʟᴠʟ. 999&8]"));
+            meta.setDisplayName(C.format("&r&8(&a$&8) &7○ <#05fc99>ᴍáʏ ʙắᴛ ᴄá &8[&eʟᴠʟ. 999&8]"));
             meta.setLore(List.of(
             		C.format(""),
             		C.format("&8&l| &fĐặt cái máy gần nguồn nước"),
             		C.format("&8&l| &ftrong khoảng cách 1 block"),
             		C.format(""),
-            		C.format("&#A8FF00$ &7▶ &fMáy sản xuất &#A8FF00999$/s"),
-            		C.format("&8[&#00E5FFChuột Trái&8] &fvào máy để gỡ máy!")
+            		C.format("<#A8FF00>$ &7▶ &fMáy sản xuất <#A8FF00>999$/s"),
+            		C.format("&8[<#00E5FF>Chuột Trái&8] &fvào máy để gỡ máy!")
             ));
             item.setItemMeta(meta);
         }
