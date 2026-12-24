@@ -11,12 +11,14 @@ import co.aikar.commands.BukkitCommandManager;
 import vn.acidland.acidtycoon.Database.DatabaseManager;
 import vn.acidland.acidtycoon.commands.GiveGeneratorItem;
 import vn.acidland.acidtycoon.commands.ResetCommand;
+import vn.acidland.acidtycoon.commands.MythicalShopCommand;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import vn.acidland.acidtycoon.listener.OnJoin;
 import vn.acidland.acidtycoon.listener.OnMachinePlace;
 import vn.acidland.acidtycoon.listener.OnMachineBreak;
+
 import vn.acidland.acidtycoon.utils.U;
 import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.economy.EconomyResponse;
@@ -67,14 +69,19 @@ public class Core extends JavaPlugin {
 		} catch (SQLException e) {
 			e.printStackTrace();
 		}
+		
 		BukkitCommandManager manager = new BukkitCommandManager(this);
 		GiveGeneratorItem give = new GiveGeneratorItem(this, db);
+		MythicalShopCommand shop = new MythicalShopCommand();
+		
 		manager.registerCommand(give);
 		manager.registerCommand(new ResetCommand(db, economy));
+		manager.registerCommand(shop);
 		
 		getServer().getPluginManager().registerEvents(new OnMachinePlace(this, db), this);
 		getServer().getPluginManager().registerEvents(new OnJoin(this, db), this);
 		getServer().getPluginManager().registerEvents(new OnMachineBreak(db, give), this);
+		getServer().getPluginManager().registerEvents(shop, this);
 		
 		System.out.println("--- acidtycoon <enabled> ---");
 		System.out.println(" - repo: https://github.com/xcc9999/acidtycoon");

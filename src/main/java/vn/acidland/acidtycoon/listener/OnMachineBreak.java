@@ -43,7 +43,6 @@ public class OnMachineBreak implements Listener {
 
         Result result;
         try {
-            // join() để chạy sau các lệnh ghi đang chờ và biết kết quả ngay
             result = db.runWriteAsync(conn -> {
                 String owner;
                 String list;
@@ -81,18 +80,18 @@ public class OnMachineBreak implements Listener {
         } catch (RuntimeException e) {
             e.printStackTrace();
             event.setCancelled(true);
-            player.sendMessage("§cLỗi database, chưa gỡ được máy.");
             return;
         }
 
-        if (result == null) return; // observer thường
+        if (result == null) return; 
         if (!result.allowed()) {
             event.setCancelled(true);
-            player.sendMessage("§cĐây không phải máy của bạn.");
+            player.sendMessage("§cđồ nhà m à con lợn này?");
             return;
         }
 
         U.setMoneyCache(result.owner(), result.total());
+        vn.acidland.acidtycoon.utils.MachineHologram.remove(event.getBlock());
         event.setDropItems(false);
         player.getInventory().addItem(items.createGeneratorItem(1, result.lvl()))
                 .values()

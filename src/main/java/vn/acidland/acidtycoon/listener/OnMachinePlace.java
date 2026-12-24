@@ -131,6 +131,7 @@ public class OnMachinePlace implements Listener {
         }
 
         U.setMoneyCache(uuid, result.total());
+        vn.acidland.acidtycoon.utils.MachineHologram.spawn(b, money);
         player.sendMessage("§ako bi loi eze z (" + result.count() + "/" + result.max() + ").");
     }
 }
