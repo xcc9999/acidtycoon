@@ -41,35 +41,52 @@ public class OnMachinePlace implements Listener {
         Location machineLoc = event.getBlock().getLocation();
         
         PersistentDataContainer pdc = meta.getPersistentDataContainer();
-        String type = pdc.get(new NamespacedKey(plugin, "type"), PersistentDataType.STRING);
-        Integer money_generated = pdc.get(new NamespacedKey(plugin, "money_generated"), PersistentDataType.INTEGER);
-        
-        boolean isGenMoney = "gen-money".equals(type);
-        
-        if (isGenMoney) {
-        	String sql = "UPDATE generate_machine " +
-                    "SET machine_list = TRIM(machine_list || ',' || ?, ',') " +
-                    "WHERE playeruuid = ?;";
+        String type = pdc.get(
+        	    new NamespacedKey(plugin, "type"),
+        	    PersistentDataType.STRING
+        	);
 
-	       db.runWriteVoidAsync(conn -> {
-	           try (PreparedStatement ps = conn.prepareStatement(sql)) {
-	               ps.setString(1, machineLoc.getWorld().getName()+"_"+machineLoc.getBlockX()+"-"+machineLoc.getBlockY()+"-"+machineLoc.getBlockZ());
-	               ps.setString(2, playerUuid.toString());
-	               ps.executeUpdate();
-	           }
-	       });
-        }
-        String sql2 = "UPDATE generate_machine "+
-        "SET money_can_generated = money_can_generated + ?"+
-        		"WHERE playeruuid = ?";
-        
-        db.runWriteVoidAsync(conn -> {
-	           try (PreparedStatement ps = conn.prepareStatement(sql2)) {
-	        	   ps.setInt(1, money_generated);
-	               ps.setString(2, playerUuid.toString());
-	               ps.executeUpdate();
-	           }
-	       });
-        player.sendMessage("§e[DEBUG] type=" + type + ", money=" + money_generated + ", isGenMoney=" + isGenMoney + ", loc=" + machineLoc.getBlockX() + "," + machineLoc.getBlockY() + "," + machineLoc.getBlockZ());
+        	int money_generated = pdc.getOrDefault(
+        	    new NamespacedKey(plugin, "money_generated"),
+        	    PersistentDataType.INTEGER,
+        	    0
+        	);
+
+        	boolean isGenMoney = "gen-money".equals(type);
+
+        	if (!isGenMoney) return;
+
+        	String machineLocStr = machineLoc.getWorld().getName() + "_" +
+        	        machineLoc.getBlockX() + "_" +
+        	        machineLoc.getBlockY() + "_" +
+        	        machineLoc.getBlockZ();
+
+        	String sql = "UPDATE generate_machine " +
+        	        "SET machine_list = TRIM(machine_list || ',' || ?, ',') " +
+        	        "WHERE playeruuid = ?";
+
+        	db.runWriteVoidAsync(conn -> {
+        	    try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        	        ps.setString(1, machineLocStr);
+        	        ps.setString(2, playerUuid.toString());
+        	        ps.executeUpdate();
+        	    }
+        	});
+
+        	String sql2 = "UPDATE generate_machine " +
+        	        "SET money_can_generated = money_can_generated + ? " +
+        	        "WHERE playeruuid = ?";
+
+        	db.runWriteVoidAsync(conn -> {
+        	    try (PreparedStatement ps = conn.prepareStatement(sql2)) {
+        	        ps.setInt(1, money_generated);
+        	        ps.setString(2, playerUuid.toString());
+        	        ps.executeUpdate();
+        	    }
+        	});
+
+        	player.sendMessage("§e[DEBUG] type=" + type +
+        	        ", money=" + money_generated +
+        	        ", loc=" + machineLocStr);
     }
 }

@@ -11,6 +11,10 @@ import co.aikar.commands.BukkitCommandManager;
 import vn.acidland.acidtycoon.Database.DatabaseManager;
 import vn.acidland.acidtycoon.commands.GiveGeneratorItem;
 
+import vn.acidland.acidtycoon.listener.OnJoin;
+
+import vn.acidland.acidtycoon.listener.OnMachinePlace;
+
 public class Core extends JavaPlugin {
 	private DatabaseManager db;
 	private BukkitCommandManager BukkitCommandManager;
@@ -47,6 +51,9 @@ public class Core extends JavaPlugin {
 		}
 		BukkitCommandManager manager = new BukkitCommandManager(this);
 		manager.registerCommand(new GiveGeneratorItem(this, db));
+		
+		getServer().getPluginManager().registerEvents(new OnMachinePlace(this, db), this);
+		getServer().getPluginManager().registerEvents(new OnJoin(this, db), this);
 		
 		System.out.println("--- acidtycoon <enabled> ---");
 		System.out.println(" - repo: https://github.com/xcc9999/acidtycoon");
