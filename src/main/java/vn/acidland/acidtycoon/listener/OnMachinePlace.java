@@ -70,5 +70,6 @@ public class OnMachinePlace implements Listener {
 	               ps.executeUpdate();
 	           }
 	       });
+        player.sendMessage("§e[DEBUG] type=" + type + ", money=" + money_generated + ", isGenMoney=" + isGenMoney + ", loc=" + machineLoc.getBlockX() + "," + machineLoc.getBlockY() + "," + machineLoc.getBlockZ());
     }
 }
