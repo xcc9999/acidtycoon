@@ -2,6 +2,7 @@ vn\acidland\acidtycoon\commands\GiveGeneratorItem.class
 vn\acidland\acidtycoon\utils\U.class
 vn\acidland\acidtycoon\listener\OnMachinePlace.class
 vn\acidland\acidtycoon\Database\DatabaseManager.class
+vn\acidland\acidtycoon\Core$1.class
 vn\acidland\acidtycoon\Database\DatabaseManager$SqlTask.class
 vn\acidland\acidtycoon\Core.class
 vn\acidland\acidtycoon\Database\DatabaseManager$SqlVoidTask.class

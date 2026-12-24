@@ -46,6 +46,12 @@
             <version>0.5.1-SNAPSHOT</version>
             <scope>compile</scope>
         </dependency>
+        <dependency>
+		    <groupId>net.kyori</groupId>
+		    <artifactId>adventure-api</artifactId>
+		    <version>4.25.0</version>
+		    <scope>provided</scope>
+		</dependency>
     </dependencies>
 
     <build>
@@ -71,11 +77,11 @@
                     <relocations>
                         <relocation>
                             <pattern>co.aikar.commands</pattern>
-                            <shadedPattern>vn.bethamob.ghtbcore.libs.acf</shadedPattern>
+                            <shadedPattern>vn.bethamob.acidtycoon.libs.acf</shadedPattern>
                         </relocation>
                         <relocation>
                             <pattern>co.aikar.locales</pattern>
-                            <shadedPattern>vn.bethamob.ghtbcore.libs.locales</shadedPattern>
+                            <shadedPattern>vn.bethamob.acidtycoon.libs.locales</shadedPattern>
                         </relocation>
                     </relocations>
                 </configuration>

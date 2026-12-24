@@ -62,19 +62,43 @@ public class DatabaseManager {
         return ds.getConnection();
     }
 
-    public <T> CompletableFuture<T> runWriteAsync(SqlTask<T> task) {
-        ExecutorService exec = this.writerExecutor;
-        if (exec == null || exec.isShutdown()) {
-            return CompletableFuture.failedFuture(new IllegalStateException("Writer executor đã đóng!"));
-        }
-        return CompletableFuture.supplyAsync(() -> {
-            try (Connection conn = getConnection()) {
-                return task.execute(conn);
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
-            }
-        }, exec);
+
+public <T> CompletableFuture<T> runWriteAsync(SqlTask<T> task) {
+    ExecutorService exec = this.writerExecutor;
+
+    if (exec == null || exec.isShutdown()) {
+        return CompletableFuture.failedFuture(
+            new IllegalStateException("Writer executor đã đóng!")
+        );
     }
+
+    return CompletableFuture.supplyAsync(() -> {
+        try (Connection conn = getConnection()) {
+            return task.execute(conn);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }, exec);
+}
+
+public <T> CompletableFuture<T> runReadAsync(SqlTask<T> task) {
+    ExecutorService exec = this.writerExecutor;
+
+    if (exec == null || exec.isShutdown()) {
+        return CompletableFuture.failedFuture(
+            new IllegalStateException("Database executor đã đóng!")
+        );
+    }
+
+    return CompletableFuture.supplyAsync(() -> {
+        try (Connection conn = getConnection()) {
+            return task.execute(conn);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }, exec);
+}
+
 
     public CompletableFuture<Void> runWriteVoidAsync(SqlVoidTask task) {
         return runWriteAsync(conn -> {
@@ -86,11 +110,14 @@ public class DatabaseManager {
     public synchronized void disconnect() {
         ExecutorService exec = this.writerExecutor;
         this.writerExecutor = null;
+
         if (exec != null) {
             exec.shutdown();
+
             try {
                 if (!exec.awaitTermination(10, TimeUnit.SECONDS)) {
                     exec.shutdownNow();
+                    exec.awaitTermination(5, TimeUnit.SECONDS);
                 }
             } catch (InterruptedException e) {
                 exec.shutdownNow();
@@ -100,6 +127,7 @@ public class DatabaseManager {
 
         HikariDataSource ds = this.dataSource;
         this.dataSource = null;
+
         if (ds != null && !ds.isClosed()) {
             ds.close();
         }

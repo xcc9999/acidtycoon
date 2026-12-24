@@ -1,3 +1,4 @@
+
 package vn.acidland.acidtycoon.listener;
 
 import java.sql.PreparedStatement;
@@ -9,6 +10,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 
 import vn.acidland.acidtycoon.Core;
 import vn.acidland.acidtycoon.Database.DatabaseManager;
+import vn.acidland.acidtycoon.utils.U;
 
 public class OnJoin implements Listener {
 
@@ -22,28 +24,23 @@ public class OnJoin implements Listener {
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
-        var player = event.getPlayer();
-        UUID playerUuid = player.getUniqueId();
-
-        String sql = "INSERT INTO generate_machine (playeruuid, machine_list, last_login, money_can_generated, buff_money) " +
-                     "VALUES (?, ?, ?, ?, ?) " +
-                     "ON CONFLICT(playeruuid) DO UPDATE SET " +
-                     "machine_list = excluded.machine_list, " +
-                     "last_login = excluded.last_login, " +
-                     "money_can_generated = excluded.money_can_generated, " +
-                     "buff_money = excluded.buff_money;";
+        UUID playerUuid = event.getPlayer().getUniqueId();
+        String uuid = playerUuid.toString();
+        String sql = "INSERT INTO generate_machine " +
+                "(playeruuid, last_login) " +
+                "VALUES (?, ?) " +
+                "ON CONFLICT(playeruuid) DO UPDATE SET " +
+                "last_login = excluded.last_login";
 
         db.runWriteVoidAsync(conn -> {
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setString(1, playerUuid.toString());
-                ps.setString(2, "");
-                ps.setLong(3, System.currentTimeMillis());
-                ps.setLong(4, 0L);
-                ps.setInt(5, 1);
+                ps.setString(1, uuid);
+                ps.setLong(2, System.currentTimeMillis());
                 ps.executeUpdate();
             }
+        }).thenCompose(v -> {
+            return U.loadMoneyAsync(db, uuid);
         }).exceptionally(ex -> {
-            plugin.getLogger().severe("loi: " + playerUuid);
             ex.printStackTrace();
             return null;
         });

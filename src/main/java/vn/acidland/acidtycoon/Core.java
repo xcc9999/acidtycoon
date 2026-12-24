@@ -10,10 +10,13 @@ import org.bukkit.plugin.java.JavaPlugin;
 import co.aikar.commands.BukkitCommandManager;
 import vn.acidland.acidtycoon.Database.DatabaseManager;
 import vn.acidland.acidtycoon.commands.GiveGeneratorItem;
-
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import vn.acidland.acidtycoon.listener.OnJoin;
-
 import vn.acidland.acidtycoon.listener.OnMachinePlace;
+import vn.acidland.acidtycoon.utils.U;
+
 
 public class Core extends JavaPlugin {
 	private DatabaseManager db;
@@ -21,6 +24,7 @@ public class Core extends JavaPlugin {
 
 	@Override
 	public void onEnable() {
+		
 		if (!getDataFolder().exists()) {
 			getDataFolder().mkdirs();
 		}
@@ -43,7 +47,8 @@ public class Core extends JavaPlugin {
 							"machine_list TEXT NOT NULL DEFAULT '', " +
 							"last_login INTEGER NOT NULL, " +
 							"money_can_generated INTEGER NOT NULL DEFAULT 0, " +
-							"buff_money INTEGER NOT NULL DEFAULT 0" +
+							"buff_money INTEGER NOT NULL DEFAULT 0," +
+							"max_machine INTEGER NOT NULL DEFAULT 6" +
 							");"
 			);
 		} catch (SQLException e) {
@@ -59,6 +64,27 @@ public class Core extends JavaPlugin {
 		System.out.println(" - repo: https://github.com/xcc9999/acidtycoon");
 		System.out.println(" - tml nao bm 0 quen dung pl cua bo thi di chet cmm di");
 		System.out.println("------------------");
+		
+		
+		new BukkitRunnable() {
+		    @Override
+		    public void run() {
+		        for (Player p : Bukkit.getOnlinePlayers()) {
+
+		            int money = U.getMoneyCache(
+		                p.getUniqueId().toString()
+		            );
+
+		            p.spigot().sendMessage(
+		                net.md_5.bungee.api.ChatMessageType.ACTION_BAR,
+		                net.md_5.bungee.api.chat.TextComponent.fromLegacyText(
+		                    "§aTiền có thể nhận: §e" + money
+		                )
+		            );
+		        }
+		    }
+		}.runTaskTimer(this, 0L, 20L);
+		
 	}
 
 	@Override
