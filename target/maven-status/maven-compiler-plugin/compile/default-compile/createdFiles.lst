@@ -1,9 +1,12 @@
-vn\acidland\acidtycoon\commands\GiveGeneratorItem.class
 vn\acidland\acidtycoon\utils\U.class
 vn\acidland\acidtycoon\listener\OnMachinePlace.class
 vn\acidland\acidtycoon\Database\DatabaseManager.class
 vn\acidland\acidtycoon\Core$1.class
 vn\acidland\acidtycoon\Database\DatabaseManager$SqlTask.class
-vn\acidland\acidtycoon\Core.class
 vn\acidland\acidtycoon\Database\DatabaseManager$SqlVoidTask.class
+vn\acidland\acidtycoon\listener\OnMachinePlace$Result.class
 vn\acidland\acidtycoon\listener\OnJoin.class
+vn\acidland\acidtycoon\commands\GiveGeneratorItem.class
+vn\acidland\acidtycoon\listener\OnMachineBreak.class
+vn\acidland\acidtycoon\listener\OnMachineBreak$Result.class
+vn\acidland\acidtycoon\Core.class

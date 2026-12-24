@@ -15,6 +15,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import vn.acidland.acidtycoon.listener.OnJoin;
 import vn.acidland.acidtycoon.listener.OnMachinePlace;
+import vn.acidland.acidtycoon.listener.OnMachineBreak;
 import vn.acidland.acidtycoon.utils.U;
 
 
@@ -55,10 +56,12 @@ public class Core extends JavaPlugin {
 			e.printStackTrace();
 		}
 		BukkitCommandManager manager = new BukkitCommandManager(this);
-		manager.registerCommand(new GiveGeneratorItem(this, db));
+		GiveGeneratorItem give = new GiveGeneratorItem(this, db);
+		manager.registerCommand(give);
 		
 		getServer().getPluginManager().registerEvents(new OnMachinePlace(this, db), this);
 		getServer().getPluginManager().registerEvents(new OnJoin(this, db), this);
+		getServer().getPluginManager().registerEvents(new OnMachineBreak(db, give), this);
 		
 		System.out.println("--- acidtycoon <enabled> ---");
 		System.out.println(" - repo: https://github.com/xcc9999/acidtycoon");
@@ -66,24 +69,25 @@ public class Core extends JavaPlugin {
 		System.out.println("------------------");
 		
 		
+
+		java.util.Map<java.util.UUID, Long> pending = new java.util.HashMap<>();
+
 		new BukkitRunnable() {
 		    @Override
 		    public void run() {
 		        for (Player p : Bukkit.getOnlinePlayers()) {
-
-		            int money = U.getMoneyCache(
-		                p.getUniqueId().toString()
-		            );
+		            int rate = U.getMoneyCache(p.getUniqueId().toString());
+		            long total = pending.merge(p.getUniqueId(), (long) rate, Long::sum);
+		            getLogger().info("rate = " + rate + ", total = " + total);
 
 		            p.spigot().sendMessage(
 		                net.md_5.bungee.api.ChatMessageType.ACTION_BAR,
 		                net.md_5.bungee.api.chat.TextComponent.fromLegacyText(
-		                    "§aTiền có thể nhận: §e" + money
-		                )
-		            );
+		                    "" + "§a+" + U.numf(rate) + "$/s"));
 		        }
 		    }
-		}.runTaskTimer(this, 0L, 20L);
+		}.runTaskTimer(this, 20L, 20L);
+
 		
 	}
 

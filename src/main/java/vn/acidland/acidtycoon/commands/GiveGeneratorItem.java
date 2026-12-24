@@ -44,7 +44,7 @@ public class GiveGeneratorItem extends BaseCommand {
         sender.sendMessage(U.format("<#84FAB0>da give may cho &f" + player.getName()));
     }
 
-    private ItemStack createGeneratorItem(int amount, int lvl) {
+    public ItemStack createGeneratorItem(int amount, int lvl) {
         ItemStack item = new ItemStack(Material.OBSERVER, amount);
 
         ItemMeta meta = item.getItemMeta();

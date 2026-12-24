@@ -1,113 +1,119 @@
-
 package vn.acidland.acidtycoon.listener;
 
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+
 import org.bukkit.NamespacedKey;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockPlaceEvent;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.Levelled;
 
 import vn.acidland.acidtycoon.Core;
 import vn.acidland.acidtycoon.Database.DatabaseManager;
 import vn.acidland.acidtycoon.utils.U;
 
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.util.UUID;
-
 public class OnMachinePlace implements Listener {
+
+    private record Result(boolean placed, int count, int max, int total) {}
 
     private final Core plugin;
     private final DatabaseManager db;
-    private final NamespacedKey electricedKey;
 
     public OnMachinePlace(Core plugin, DatabaseManager db) {
         this.plugin = plugin;
         this.db = db;
-        this.electricedKey = new NamespacedKey(plugin, "electriced");
     }
-
-    @EventHandler
+    private boolean nearWater(Block block) {
+        for (int x = -1; x <= 1; x++) {
+            for (int y = -1; y <= 1; y++) {
+                for (int z = -1; z <= 1; z++) {
+                    if (block.getRelative(x, y, z).getType() == Material.WATER) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
-        var player = event.getPlayer();
-        UUID playerUuid = player.getUniqueId();
-
-        ItemStack item = event.getItemInHand();
-        ItemMeta meta = item.getItemMeta();
+        ItemMeta meta = event.getItemInHand().getItemMeta();
         if (meta == null) return;
 
-        Location machineLoc = event.getBlock().getLocation();
-        PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        var pdc = meta.getPersistentDataContainer();
+        if (!"gen-money".equals(pdc.get(new NamespacedKey(plugin, "type"), PersistentDataType.STRING))) return;
 
-        String type = pdc.get(
-            new NamespacedKey(plugin, "type"),
-            PersistentDataType.STRING
-        );
+        int lvl = pdc.getOrDefault(new NamespacedKey(plugin, "lvl"), PersistentDataType.INTEGER, 1);
+        int money = U.lvl_calc(lvl, 2);
 
-        int money_generated = pdc.getOrDefault(
-            new NamespacedKey(plugin, "money_generated"),
-            PersistentDataType.INTEGER,
-            0
-        );
+        Player player = event.getPlayer();
+        String uuid = player.getUniqueId().toString();
+        Block b = event.getBlock();
+        if (!nearWater(b)) {
+            event.setCancelled(true);
+            player.sendMessage("§cMáy phải đặt sát nguồn nước.");
+            return;
+        }
+        String entry = b.getWorld().getName() + "_" + b.getX() + "_" + b.getY() + "_" + b.getZ() + "=" + lvl;
 
-        if (!"gen-money".equals(type)) return;
-
-        String uuid = playerUuid.toString();
-
-        String machineLocStr = machineLoc.getWorld().getName() + "_" +
-                machineLoc.getBlockX() + "_" +
-                machineLoc.getBlockY() + "_" +
-                machineLoc.getBlockZ();
-
-        String sql = "UPDATE generate_machine " +
-                "SET machine_list = TRIM(machine_list || ',' || ?, ','), " +
-                "money_can_generated = money_can_generated + ? " +
-                "WHERE playeruuid = ?";
-
-        db.runWriteAsync(conn -> {
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setString(1, machineLocStr);
-                ps.setInt(2, money_generated);
-                ps.setString(3, uuid);
-
-                int updated = ps.executeUpdate();
-
-                if (updated == 0) {
-                    throw new IllegalStateException(
-                        "Không tìm thấy dữ liệu người chơi: " + uuid
-                    );
+        Result result;
+        try {
+            result = db.runWriteAsync(conn -> {
+                String list = "";
+                int max = 6;
+                int total = 0;
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "SELECT machine_list, max_machine, money_can_generated " +
+                        "FROM generate_machine WHERE playeruuid = ?")) {
+                    ps.setString(1, uuid);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            list = rs.getString(1);
+                            max = rs.getInt(2);
+                            total = rs.getInt(3);
+                        }
+                    }
                 }
-            }
 
-            try (PreparedStatement ps = conn.prepareStatement(
-                    "SELECT money_can_generated FROM generate_machine WHERE playeruuid = ?")) {
+                int count = list.isEmpty() ? 0 : list.split(",").length;
+                if (count >= max) return new Result(false, count, max, total);
 
-                ps.setString(1, uuid);
-
-                try (ResultSet rs = ps.executeQuery()) {
-                    return rs.next() ? rs.getInt("money_can_generated") : 0;
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "INSERT INTO generate_machine " +
+                        "(playeruuid, machine_list, last_login, money_can_generated) VALUES (?, ?, ?, ?) " +
+                        "ON CONFLICT(playeruuid) DO UPDATE SET " +
+                        "machine_list = TRIM(machine_list || ',' || excluded.machine_list, ','), " +
+                        "money_can_generated = money_can_generated + excluded.money_can_generated")) {
+                    ps.setString(1, uuid);
+                    ps.setString(2, entry);
+                    ps.setLong(3, System.currentTimeMillis());
+                    ps.setInt(4, money);
+                    ps.executeUpdate();
                 }
-            }
-        }).thenAccept(totalMoney -> {
-            U.setMoneyCache(uuid, totalMoney);
+                return new Result(true, count + 1, max, total + money);
+            }).join();
+        } catch (RuntimeException e) {
+            e.printStackTrace();
+            event.setCancelled(true);
+            player.sendMessage("§cLỗi database, chưa đặt được máy.");
+            return;
+        }
 
-            plugin.getLogger().info(
-                "Money updated: " + uuid + " = " + totalMoney
-            );
-        }).exceptionally(ex -> {
-            plugin.getLogger().severe(
-                "Không thể cập nhật tiền máy tạo: " + uuid
-            );
-            ex.printStackTrace();
-            return null;
-        });
+        if (!result.placed()) {
+            event.setCancelled(true);
+            player.sendMessage("§cBạn đã dùng " + result.count() + "/" + result.max() + " máy.");
+            return;
+        }
 
-        player.sendMessage("§e[DEBUG] type=" + type +
-                ", money=" + money_generated +
-                ", loc=" + machineLocStr);
+        U.setMoneyCache(uuid, result.total());
+        player.sendMessage("§aĐã đặt máy (" + result.count() + "/" + result.max() + ").");
     }
 }
