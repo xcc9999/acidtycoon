@@ -10,6 +10,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import co.aikar.commands.BukkitCommandManager;
 import vn.acidland.acidtycoon.Database.DatabaseManager;
 import vn.acidland.acidtycoon.commands.GiveGeneratorItem;
+import vn.acidland.acidtycoon.commands.ResetCommand;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -17,14 +18,25 @@ import vn.acidland.acidtycoon.listener.OnJoin;
 import vn.acidland.acidtycoon.listener.OnMachinePlace;
 import vn.acidland.acidtycoon.listener.OnMachineBreak;
 import vn.acidland.acidtycoon.utils.U;
-
+import net.milkbowl.vault.economy.Economy;
+import net.milkbowl.vault.economy.EconomyResponse;
+import org.bukkit.plugin.RegisteredServiceProvider;
 
 public class Core extends JavaPlugin {
 	private DatabaseManager db;
 	private BukkitCommandManager BukkitCommandManager;
+	private Economy economy;
 
 	@Override
 	public void onEnable() {
+		RegisteredServiceProvider<Economy> rsp =
+		        getServer().getServicesManager().getRegistration(Economy.class);
+		if (rsp == null) {
+		    getLogger().severe("Khong tim thay Vault economy!");
+		    getServer().getPluginManager().disablePlugin(this);
+		    return;
+		}
+		economy = rsp.getProvider();
 		
 		if (!getDataFolder().exists()) {
 			getDataFolder().mkdirs();
@@ -58,6 +70,7 @@ public class Core extends JavaPlugin {
 		BukkitCommandManager manager = new BukkitCommandManager(this);
 		GiveGeneratorItem give = new GiveGeneratorItem(this, db);
 		manager.registerCommand(give);
+		manager.registerCommand(new ResetCommand(db, economy));
 		
 		getServer().getPluginManager().registerEvents(new OnMachinePlace(this, db), this);
 		getServer().getPluginManager().registerEvents(new OnJoin(this, db), this);
@@ -77,13 +90,19 @@ public class Core extends JavaPlugin {
 		    public void run() {
 		        for (Player p : Bukkit.getOnlinePlayers()) {
 		            int rate = U.getMoneyCache(p.getUniqueId().toString());
-		            long total = pending.merge(p.getUniqueId(), (long) rate, Long::sum);
-		            getLogger().info("rate = " + rate + ", total = " + total);
+
+		            if (rate > 0) {
+		                EconomyResponse res = economy.depositPlayer(p, rate);
+		                if (!res.transactionSuccess()) {
+		                    getLogger().warning("Cong tien loi cho " + p.getName() + ": " + res.errorMessage);
+		                    continue;
+		                }
+		            }
 
 		            p.spigot().sendMessage(
-		                net.md_5.bungee.api.ChatMessageType.ACTION_BAR,
-		                net.md_5.bungee.api.chat.TextComponent.fromLegacyText(
-		                    "" + "§a+" + U.numf(rate) + "$/s"));
+		                    net.md_5.bungee.api.ChatMessageType.ACTION_BAR,
+		                    net.md_5.bungee.api.chat.TextComponent.fromLegacyText(
+		                            "§a+" + U.numf(rate) + "$/s"));
 		        }
 		    }
 		}.runTaskTimer(this, 20L, 20L);

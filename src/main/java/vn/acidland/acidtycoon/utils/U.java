@@ -26,7 +26,9 @@ public final class U {
     public static int getMoneyCache(String uuid) {
         return moneyCache.getOrDefault(uuid, 0);
     }
-
+    public static void clearMoneyCache() {
+        moneyCache.clear(); 
+    }
     public static void setMoneyCache(String uuid, int money) {
         moneyCache.put(uuid, money);
     }

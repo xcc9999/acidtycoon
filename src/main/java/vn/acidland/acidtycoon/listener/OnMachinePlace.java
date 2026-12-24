@@ -43,6 +43,24 @@ public class OnMachinePlace implements Listener {
         }
         return false;
     }
+    private boolean isValidLocation(Block block) {
+        if (block.getType() == Material.WATER) {
+            return false;
+        }
+        if (block.getRelative(BlockFace.UP).getType() == Material.WATER) {
+            return false;
+        }
+        if (!nearWater(block)) {
+            return false;
+        }
+        Block below = block.getRelative(BlockFace.DOWN);
+
+        if (below.getType().isAir() || below.isLiquid()) {
+            return false;
+        }
+
+        return true;
+    }
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
         ItemMeta meta = event.getItemInHand().getItemMeta();
@@ -57,9 +75,9 @@ public class OnMachinePlace implements Listener {
         Player player = event.getPlayer();
         String uuid = player.getUniqueId().toString();
         Block b = event.getBlock();
-        if (!nearWater(b)) {
+        if (!isValidLocation(b)) {
             event.setCancelled(true);
-            player.sendMessage("§cdeo detect dc nuoc.");
+            player.sendMessage("§cdat o cho bth di tml!");
             return;
         }
         String entry = b.getWorld().getName() + "_" + b.getX() + "_" + b.getY() + "_" + b.getZ() + "=" + lvl;
@@ -103,13 +121,12 @@ public class OnMachinePlace implements Listener {
         } catch (RuntimeException e) {
             e.printStackTrace();
             event.setCancelled(true);
-            player.sendMessage("§cLỗi database, chưa đặt được máy.");
             return;
         }
 
         if (!result.placed()) {
             event.setCancelled(true);
-            player.sendMessage("§cfull " + result.count() + "/" + result.max() + " máy.");
+            player.sendMessage("§cfull " + result.count() + "/" + result.max() + " máy");
             return;
         }
 

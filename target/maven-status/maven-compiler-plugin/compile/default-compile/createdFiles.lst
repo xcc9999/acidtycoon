@@ -10,3 +10,4 @@ vn\acidland\acidtycoon\commands\GiveGeneratorItem.class
 vn\acidland\acidtycoon\listener\OnMachineBreak.class
 vn\acidland\acidtycoon\listener\OnMachineBreak$Result.class
 vn\acidland\acidtycoon\Core.class
+vn\acidland\acidtycoon\commands\ResetCommand.class
