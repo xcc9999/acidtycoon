@@ -59,7 +59,7 @@ public class OnMachinePlace implements Listener {
         Block b = event.getBlock();
         if (!nearWater(b)) {
             event.setCancelled(true);
-            player.sendMessage("§cMáy phải đặt sát nguồn nước.");
+            player.sendMessage("§cdeo detect dc nuoc.");
             return;
         }
         String entry = b.getWorld().getName() + "_" + b.getX() + "_" + b.getY() + "_" + b.getZ() + "=" + lvl;
@@ -109,11 +109,11 @@ public class OnMachinePlace implements Listener {
 
         if (!result.placed()) {
             event.setCancelled(true);
-            player.sendMessage("§cBạn đã dùng " + result.count() + "/" + result.max() + " máy.");
+            player.sendMessage("§cfull " + result.count() + "/" + result.max() + " máy.");
             return;
         }
 
         U.setMoneyCache(uuid, result.total());
-        player.sendMessage("§aĐã đặt máy (" + result.count() + "/" + result.max() + ").");
+        player.sendMessage("§ako bi loi eze z (" + result.count() + "/" + result.max() + ").");
     }
 }
