@@ -47,12 +47,31 @@ public class MythicalShopCommand extends BaseCommand implements Listener {
         m.appendTail(sb);
         return ChatColor.translateAlternateColorCodes('&', sb.toString());
     }
-
+    private static ItemStack createItem(Material material, String name, List<String> lore) {
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            if (name != null) meta.setDisplayName(color(name));
+            if (lore != null) meta.setLore(lore.stream().map(MythicalShopCommand::color).toList());
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
     @Default
     public void onShop(Player player) {
-        ShopHolder holder = new ShopHolder();
-        holder.inventory = Bukkit.createInventory(holder, 54, TITLE);
-        player.openInventory(holder.inventory);
+    	ShopHolder holder = new ShopHolder();
+        Inventory inv = Bukkit.createInventory(holder, 54, TITLE);
+        holder.inventory = inv;
+
+        inv.setItem(10, createItem(Material.DIAMOND, "&bMythical Diamond", List.of("&7Gia: &a$1,000", "&eClick de mua")));
+        inv.addItem(createItem(Material.EMERALD, "&aMythical Emerald", List.of("&7Gia: &a$2,500")));
+
+        ItemStack filler = createItem(Material.GRAY_STAINED_GLASS_PANE, " ", null);
+        for (int i = 0; i < inv.getSize(); i++) {
+            if (inv.getItem(i) == null) inv.setItem(i, filler);
+        }
+
+        player.openInventory(inv);
     }
 
     @EventHandler
